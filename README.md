@@ -42,6 +42,10 @@ legacy fonts contain no Unicode text; use the `.brh` file instead.
 - **Tamil:** superscripts ² ³ ⁴ mark voiced and aspirated consonants;
   ம்ʼ anusvāra, ꞉ visarga.
 - **Malayalam:** explicit virama rather than chillu letters.
+- **Numerals:** numbers in the text (`॥ 18 ॥`) are written in the output
+  script's own digits (१८, ౧౮, ௧௮, ೧೮, ൧൮; IAST keeps 0-9). References,
+  labels such as `16A` and English lines keep 0-9. A switch under the output
+  turns this off.
 
 Every script is also accepted as input.
 

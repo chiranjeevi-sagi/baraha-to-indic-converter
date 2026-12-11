@@ -130,7 +130,7 @@
       }
       if (TAMIL_VOWELS[ch]) { out += TAMIL_VOWELS[ch]; continue; }
       if (TAMIL_MODS[ch]) { out += TAMIL_MODS[ch]; continue; }
-      if (/[\u0966-\u096F]/.test(ch)) { out += String.fromCharCode(ch.charCodeAt(0) - 0x0966 + 0x30); continue; }
+      if (/[\u0966-\u096F]/.test(ch)) { out += String.fromCharCode(ch.charCodeAt(0) - 0x0966 + 0x0BE6); continue; }
       out += ch;
     }
     return out;
@@ -162,7 +162,8 @@
       .replace(/([\u0B80-\u0BFF॒॑᳚…†‡])([234])/g, (m, a, d) => a + SUP[d])
       .replace(/…/g, "॒").replace(/†/g, "॑").replace(/‡/g, "᳚")
       .replace(/Å/g, "ऽ").replace(/Æ/g, "ँ")
-      .replace(/([\u0B80-\u0BFF॒॑᳚])[:ஃ]/g, "$1꞉").replace(/ஃ/g, "꞉");
+      .replace(/([\u0B80-\u0BFF॒॑᳚])[:ஃ]/g, "$1꞉").replace(/ஃ/g, "꞉")
+      .replace(/[\u0BE6-\u0BEF]/g, d => String.fromCharCode(d.charCodeAt(0) - 0x0BE6 + 0x0966));
     const chars = [...text];
     let out = "";
     for (let i = 0; i < chars.length; i++) {
@@ -441,8 +442,23 @@
     }
   }
 
+  /* Numbers that belong to the Indic text (॥ 18 ॥, वरुण॒ 12) in Devanagari
+     digits, which fromDevanagari then writes in each script's own numerals
+     (IAST keeps 0-9). A number next to Latin -- a reference such as TS 1.2.3,
+     a label such as 16A, anything on an English line -- is left alone. */
+  function nativeDigits(deva) {
+    return deva.split("\n").map(line => {
+      if (!/[\u0900-\u0965\u0970-\u097F]/.test(line)) return line;
+      return line.replace(/\d+(?:\.\d+)*/g, (num, at) =>
+        /[A-Za-z]/.test(line[at + num.length] || "")
+          || /[A-Za-z][\s.,:;()\-]*$/.test(line.slice(0, at))
+          ? num
+          : num.replace(/\d/g, d => String.fromCharCode(0x0966 + +d)));
+    }).join("\n");
+  }
+
   const SCRIPTS = ["devanagari", "iast", "telugu", "tamil", "kannada", "malayalam"];
-  const api = { detect, toDevanagari, fromDevanagari, SCRIPTS };
+  const api = { detect, toDevanagari, fromDevanagari, nativeDigits, SCRIPTS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Scripts = api;
 })(this);

@@ -115,10 +115,13 @@ const indicOnly = s => comparable(s).split(/\s+/)
 // Every Indic word must come back, in order. (References and English pass
 // through untouched, and on the way back an IAST reader reads "TS" as IAST,
 // so the comparison is "all of the source, in sequence", not equality.)
+// IAST writes numerals as 0-9: a digit is compared as the number it is
+const asciiDigits = s => s.replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x0966));
+
 function assertRoundTrip(deva, where) {
-  const a = indicOnly(deva);
+  const a = indicOnly(asciiDigits(deva));
   for (const script of S.SCRIPTS) {
-    const b = indicOnly(S.toDevanagari(S.fromDevanagari(deva, script), script));
+    const b = indicOnly(asciiDigits(S.toDevanagari(S.fromDevanagari(deva, script), script)));
     const common = lcs(a, b);
     if (common !== a.length) {
       const k = a.findIndex(w => !b.includes(w));
@@ -128,6 +131,20 @@ function assertRoundTrip(deva, where) {
 }
 
 test("round trip, sample", () => assertRoundTrip(SAMPLE, "sample"));
+
+test("numerals in the output script", () => {
+  const deva = "इ॒मं वरुण॒12, यामि॒ 13 ॥ 1 Ref - EAK 2.12.1 (TS 1.2.3) 16A {13} ॥ 18 ॥\nTS 1.2 for para 1 to 8";
+  const native = S.nativeDigits(deva);
+  // the text's own numbers; not a reference, a label or an English line
+  assert.equal(native, "इ॒मं वरुण॒१२, यामि॒ १३ ॥ १ Ref - EAK 2.12.1 (TS 1.2.3) 16A {१३} ॥ १८ ॥\nTS 1.2 for para 1 to 8");
+  const want = { devanagari: "॥ १८ ॥", iast: "|| 18 ||", telugu: "॥ ౧౮ ॥", tamil: "॥ ௧௮ ॥",
+                 kannada: "॥ ೧೮ ॥", malayalam: "॥ ൧൮ ॥" };
+  for (const script of S.SCRIPTS) {
+    const out = S.fromDevanagari(native, script);
+    assert.ok(out.split("\n")[0].endsWith(want[script]), `${script}: ${out}`);
+    if (script !== "iast") assert.equal(S.toDevanagari(out, script), native, script);
+  }
+});
 
 test("foreign spellings are read", () => {
   // Baraha's own Latin export: ̲ ̍, (gm), m̐ for ~M, :' for avagraha
@@ -227,7 +244,9 @@ test("every swara mark arrives, once", { skip }, async () => {
 
 test("every script reads back, whole corpus", { skip }, async () => {
   for (const file of readdirSync(CORPUS).filter(f => f.endsWith(".brh"))) {
-    assertRoundTrip(B.barahaToDevanagari(await read(file)), file);
+    const deva = B.barahaToDevanagari(await read(file));
+    assertRoundTrip(deva, file);
+    assertRoundTrip(S.nativeDigits(deva), file + " (native numerals)");
   }
 });
 

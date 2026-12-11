@@ -50,8 +50,16 @@
     render();
   }
 
+  const digits = $("digits");
+  digits.checked = localStorage.getItem("bic-digits") !== "ascii";
+  digits.addEventListener("change", () => {
+    localStorage.setItem("bic-digits", digits.checked ? "native" : "ascii");
+    render();
+  });
+
   function render() {
-    output.value = devanagari ? Scripts.fromDevanagari(devanagari, target) : "";
+    const deva = digits.checked ? Scripts.nativeDigits(devanagari) : devanagari;
+    output.value = devanagari ? Scripts.fromDevanagari(deva, target) : "";
     output.dataset.script = target;
     output.lang = LANG[target];
     for (const t of tabs) {
