@@ -204,6 +204,20 @@ test("four Baraha spellings of TS 1 agree", { skip }, async () => {
   }
 });
 
+// the text outside English notes: a note opens with <lang=eng> and closes
+// with <lang=def>, or with a <lang=eng> that ends its line
+function withoutEnglish(text) {
+  let out = "", english = false, from = 0;
+  for (const m of text.matchAll(/<lang=(eng|def)>?/gi)) {
+    const closes = m[1].toLowerCase() === "def" ||
+      /^[ \t\r]*(\n|$)/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 80));
+    if (!english) out += text.slice(from, m.index);
+    english = english ? !closes : m[1].toLowerCase() === "eng";
+    from = m.index + m[0].length;
+  }
+  return english ? out : out + text.slice(from);
+}
+
 test("every swara mark arrives, once", { skip }, async () => {
   for (const file of readdirSync(CORPUS).filter(f => f.endsWith(".brh"))) {
     const text = await read(file);
@@ -211,7 +225,7 @@ test("every swara mark arrives, once", { skip }, async () => {
     const out = (deva.match(/[॒॑᳚]/g) || []).length;
     // marks in the source, outside English notes; the Tamil files' / + % @
     // count where they follow a letter or a mark
-    const body = text.replace(/<lang=eng>[\s\S]*?(?:<lang=def>|$)/gi, "");
+    const body = withoutEnglish(text);
     const src = (body.match(/(?<=[A-Za-z)q#$\/+%@])[q#$\/+%@]|[q#$]/g) || []).length;
     assert.ok(Math.abs(src - out) <= src * 0.002, `${file}: ${src} marks in, ${out} out`);
   }
@@ -260,4 +274,28 @@ test("locating round-trips across the corpus", { skip: !existsSync(join(HERE, "c
     }
     assert.ok(back / n > 0.99, `${f}: ${back}/${n} words map back to themselves`);
   }
+});
+
+test("English notes and their tags", () => {
+  const conv = t => B.barahaToDevanagari(t);
+  // closed by a second <lang=eng> at the end of the line: what follows is Baraha
+  assert.equal(conv("<lang=eng>Special Korvai:-<lang=eng>\naqgniH"), "Special Korvai:-\nअ॒ग्निः");
+  // tags without their ">" and in any case
+  assert.equal(conv("<lang=engSpecial Korvai:-<lang=Eng\naqgniH"), "Special Korvai:-\nअ॒ग्निः");
+  assert.equal(conv("<lang=eng>note<lang=dEf> aqgniH"), "note अ॒ग्निः");
+  // a repeated tag inside a sentence is dropped, and the note goes on
+  assert.equal(conv("<lang=eng>(made for <lang=eng> Japam in case)<lang=def>"), "(made for  Japam in case)");
+  // the version line every KYVeda file starts with
+  assert.equal(conv("ver 3.1 dt 31st July 2025\naqgniH"), "ver 3.1 dt 31st July 2025\nअ॒ग्निः");
+});
+
+test("a file whose notes close with <lang=eng> converts to the end", { skip }, async () => {
+  const raw = await read("TA1-4_TamilLatha.brh");
+  const lines = B.barahaToDevanagari(raw).split("\n");
+  const at = raw.split("\n").findIndex(l => l.startsWith("ApO/ vA i/da3mA+sa~nth2"));
+  assert.ok(at > 600, "the line after the first <lang=eng>-closed note");
+  assert.ok(!/[A-Za-z]{2}/.test(lines[at]), lines[at]);
+  // what is left in Latin is the file's English: headings and notes, ~80 lines
+  const latin = lines.filter(l => /[A-Za-z]{2}/.test(l)).length;
+  assert.ok(latin < 100, `${latin} lines still in Latin`);
 });

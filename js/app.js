@@ -220,16 +220,18 @@
     const y = offsetOf(to, s);
     to.scrollTop = Math.max(0, y - to.clientHeight / 3);
     const box = to.getBoundingClientRect();
-    if (box.top < 0 || box.top > innerHeight - 80) to.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (box.top < 0 || box.top > innerHeight - 80) to.scrollIntoView({ block: "center", behavior: "instant" });
   });
 
   for (const area of [input, output]) {
     area.addEventListener("pointerup", e => {
+      jumped = null;                           // the reader's own gesture
       pointer = { x: e.clientX, y: e.clientY, t: Date.now() };
       setTimeout(() => offerLocate(area), 0);   // the selection settles after the event
     });
     area.addEventListener("keyup", e => {
       if (e.shiftKey || e.key === "Shift" || (e.key === "a" && (e.ctrlKey || e.metaKey))) {
+        jumped = null;
         pointer = null;
         offerLocate(area);
       }

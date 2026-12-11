@@ -21,29 +21,33 @@
       <div class="pane-head">
         <h2 id="in-title">Your text</h2>
         <div class="tools">
-          <label class="field">
-            <span>Read as</span>
-            <select id="read-as">
-              <option value="auto">Detect automatically</option>
-              <option value="baraha">Baraha</option>
-              <option value="devanagari">Devanagari</option>
-              <option value="iast">IAST</option>
-              <option value="telugu">Telugu</option>
-              <option value="tamil">Tamil</option>
-              <option value="kannada">Kannada</option>
-              <option value="malayalam">Malayalam</option>
-            </select>
-          </label>
           <button type="button" class="ghost" id="attach">Attach a file</button>
           <input type="file" id="file" accept=".brh,.BRH,.txt,.docx,text/plain" hidden>
         </div>
+      </div>
+      <div class="pane-bar">
+        <label class="field">
+          <span>Read as</span>
+          <select id="read-as">
+            <option value="auto">Detect automatically</option>
+            <option value="baraha">Baraha</option>
+            <option value="devanagari">Devanagari</option>
+            <option value="iast">IAST</option>
+            <option value="telugu">Telugu</option>
+            <option value="tamil">Tamil</option>
+            <option value="kannada">Kannada</option>
+            <option value="malayalam">Malayalam</option>
+          </select>
+        </label>
       </div>
       <textarea id="input" class="text" spellcheck="false" autocomplete="off"
         autocapitalize="off" autocorrect="off"
         placeholder="Paste text here, or drop a .brh, .txt or .docx file on this box"
         aria-describedby="in-status"></textarea>
-      <p class="status" id="in-status" aria-live="polite"></p>
-      <p class="hint">Takes .brh and .txt files, and .docx files saved as Unicode. <button type="button" class="link" id="example">Try an example</button></p>
+      <div class="pane-foot">
+        <p class="status" id="in-status" aria-live="polite"></p>
+        <p class="hint">Takes .brh and .txt files, and .docx files saved as Unicode. <button type="button" class="link" id="example">Try an example</button></p>
+      </div>
     </section>
 
     <section class="pane" aria-labelledby="out-title">
@@ -54,7 +58,7 @@
           <button type="button" class="ghost" id="download">Download</button>
         </div>
       </div>
-      <div class="scripts" role="tablist" aria-label="Output script" id="scripts">
+      <div class="pane-bar scripts" role="tablist" aria-label="Output script" id="scripts">
         <button type="button" role="tab" data-script="devanagari" lang="sa-Deva">देवनागरी</button>
         <button type="button" role="tab" data-script="iast">IAST</button>
         <button type="button" role="tab" data-script="telugu" lang="sa-Telu">తెలుగు</button>
@@ -64,7 +68,9 @@
       </div>
       <textarea id="output" class="text" readonly spellcheck="false"
         aria-labelledby="out-title" placeholder="The converted text appears here"></textarea>
-      <p class="status" id="out-status" aria-live="polite"></p>
+      <div class="pane-foot">
+        <p class="status" id="out-status" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 

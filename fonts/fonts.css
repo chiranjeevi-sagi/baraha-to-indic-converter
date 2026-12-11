@@ -6,7 +6,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -15,7 +15,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -24,7 +24,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -33,7 +33,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -42,7 +42,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -51,7 +51,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -60,7 +60,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -69,7 +69,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -78,7 +78,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -87,5 +87,28 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+  unicode-range: U+00A0, U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+/* The spacing marks the Tamil output uses (superscripts, ʼ, ˮ, ꞉), which
+   the Tamil face does not have, together with the swaras: a swara written
+   after a superscript (பி⁴॒) needs both in one font, or it is drawn as a
+   dotted circle. */
+@font-face {
+  font-family: "Vedic Marks";
+  src: url("NotoSans-VedicMarks.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+00B2-00B3, U+2074, U+02BC, U+02EE, U+A789, U+0951-0952, U+1CDA;
+}
+
+/* IAST: Latin letters and accents with the dirgha svarita merged in, so a
+   letter carrying ᳚ is drawn by one font. Used for the IAST output only. */
+@font-face {
+  font-family: "Vedic Latin";
+  src: url("NotoSans-VedicLatin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }

@@ -33,6 +33,8 @@ export const FILES = {
   // Baraha's Tamil export of the same text (Unicode Tamil letters)
   "Kalyana_Tamil.docx": "Kalyana Ashirvada Mantras/Kalyana Asheervadams-Tamil.docx",
   "TA5-6_Sanskrit.brh": "AraNyaka/TA 5-6 Sanskrit.brh",
+  // closes its English notes with a second <lang=eng>, sometimes without ">"
+  "TA1-4_TamilLatha.brh": "AraNyaka/TA 1-4 Baraha Tamil Latha.brh",
 };
 
 async function main() {

@@ -95,21 +95,33 @@
   const isReference = inner =>
     !/[a-z][q#$\/+%@]/.test(inner) && /(?:^|[\s.,&\-(])\d|[A-Z]\d/.test(inner);
 
-  /* Split the text into [isBaraha, piece] runs. */
+  /* Split the text into [isBaraha, piece] runs. An English note opens with
+     <lang=eng> and closes with <lang=def> -- or with a second <lang=eng>
+     that ends its line, which is how many KYVeda files close it (one
+     inside a sentence is only a repeat). Tags come in any case and
+     sometimes without their ">" (<lang=engSpecial Korvai:-<lang=eng). */
+  const TAG = /<lang=(eng|def)>?/gi;
+  const LINE_END = /[ \t\r]*(?:\n|$)/y;
   function segments(text) {
     const out = [];
     const push = (baraha, s) => { if (s) out.push([baraha, s]); };
-    const ENG = /<lang=eng>([\s\S]*?)(?:<lang=def>|$)/i;
-    let rest = text;
-    while (rest) {
-      const m = ENG.exec(rest);
-      const head = m ? rest.slice(0, m.index) : rest;
-      splitRefs(head, push);
-      if (!m) break;
-      push(false, m[1]);
-      rest = rest.slice(m.index + m[0].length);
+    let english = false, from = 0;
+    for (const m of text.matchAll(TAG)) {
+      const piece = text.slice(from, m.index);
+      LINE_END.lastIndex = m.index + m[0].length;
+      const closes = m[1].toLowerCase() === "def" || LINE_END.test(text);
+      if (english) {
+        push(false, piece);
+        english = !closes;                   // a repeat inside the note: drop it
+      } else {
+        splitRefs(piece, push);
+        english = m[1].toLowerCase() === "eng";
+      }
+      from = m.index + m[0].length;
     }
-    return out.map(([b, s]) => [b, b ? s.replace(/<\/?lang=[^>]*>/gi, "") : s]);
+    const tail = text.slice(from);
+    if (english) push(false, tail); else splitRefs(tail, push);
+    return out;
   }
 
   function splitRefs(text, push) {
@@ -294,6 +306,7 @@
     "or not at it an all which have has given only please see note notes").split(" "));
   function isEnglishLine(line) {
     if (/[a-zA-Z][q#$\/+%@]|\||\(g[mg]\)/.test(line)) return false;
+    if (/^\s*(?:ver|dt)\.?\s*\d/i.test(line)) return true;   // "ver 3.1 dt 31st July 2025"
     const words = line.toLowerCase().match(/[a-z]+/g) || [];
     return words.filter(w => ENGLISH.has(w)).length >= 2;
   }
