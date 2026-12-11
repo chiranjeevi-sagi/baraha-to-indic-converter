@@ -204,30 +204,24 @@ test("four Baraha spellings of TS 1 agree", { skip }, async () => {
   }
 });
 
-// the text outside English notes: a note opens with <lang=eng> and closes
-// with <lang=def>, or with a <lang=eng> that ends its line
-function withoutEnglish(text) {
-  let out = "", english = false, from = 0;
-  for (const m of text.matchAll(/<lang=(eng|def)>?/gi)) {
-    const closes = m[1].toLowerCase() === "def" ||
-      /^[ \t\r]*(\n|$)/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 80));
-    if (!english) out += text.slice(from, m.index);
-    english = english ? !closes : m[1].toLowerCase() === "eng";
-    from = m.index + m[0].length;
-  }
-  return english ? out : out + text.slice(from);
-}
-
+// Line by line: a converted line carries every swara mark of its source line,
+// once (the Tamil files' / + % @ count where they follow a letter or a mark),
+// and hardly any line is left in Latin with swara marks on its words.
 test("every swara mark arrives, once", { skip }, async () => {
   for (const file of readdirSync(CORPUS).filter(f => f.endsWith(".brh"))) {
     const text = await read(file);
-    const deva = B.barahaToDevanagari(text);
-    const out = (deva.match(/[॒॑᳚]/g) || []).length;
-    // marks in the source, outside English notes; the Tamil files' / + % @
-    // count where they follow a letter or a mark
-    const body = withoutEnglish(text);
-    const src = (body.match(/(?<=[A-Za-z)q#$\/+%@])[q#$\/+%@]|[q#$]/g) || []).length;
-    assert.ok(Math.abs(src - out) <= src * 0.002, `${file}: ${src} marks in, ${out} out`);
+    const src = text.split("\n"), out = B.barahaToDevanagari(text).split("\n");
+    assert.equal(out.length, src.length, file);
+    let marksIn = 0, marksOut = 0, latin = 0;
+    for (let i = 0; i < src.length; i++) {
+      if (/[aAiIuUeEoO](?:q(?!u)|[#$])/.test(out[i])) latin++;
+      if (!/[\u0900-\u097F]/.test(out[i])) continue;
+      const body = src[i].replace(/[<\/]lang=[a-z]+>?/gi, "");
+      marksIn += (body.match(/(?<=[A-Za-z)q#$\/+%@])[q#$\/+%@]|[q#$]/g) || []).length;
+      marksOut += (out[i].match(/[॒॑᳚]/g) || []).length;
+    }
+    assert.ok(Math.abs(marksIn - marksOut) <= marksIn * 0.002, `${file}: ${marksIn} marks in, ${marksOut} out`);
+    assert.ok(latin <= 5, `${file}: ${latin} lines still in Baraha`);
   }
 });
 
@@ -235,6 +229,18 @@ test("every script reads back, whole corpus", { skip }, async () => {
   for (const file of readdirSync(CORPUS).filter(f => f.endsWith(".brh"))) {
     assertRoundTrip(B.barahaToDevanagari(await read(file)), file);
   }
+});
+
+test("a file whose notes close with <lang=san> converts to the end", { skip: !have("RashtraBrutam.brh") }, async () => {
+  const deva = B.barahaToDevanagari(await read("RashtraBrutam.brh"));
+  const latin = deva.split("\n").filter(l => /[A-Za-z]{3}/.test(l));
+  assert.deepEqual(latin, ["We have included this type also as this is followed at some schools."]);
+  assert.match(deva, /उ॒रु ब्रह्म॑णे॒स्मै क्ष॒त्राय॒ महि॒ शर्म॑ यच्छ॒ स्वाहा᳚ । \(20B\) \(9B\)/);
+});
+
+test("a .docx in Arial with a few BRH-font signs is read", { skip: !have("SivaStuti_Baraha.docx") }, async () => {
+  const deva = B.barahaToDevanagari(await read("SivaStuti_Baraha.docx"));
+  assert.ok((deva.match(/[॒॑᳚]/g) || []).length > 5000);
 });
 
 test("a Baraha-font .docx is refused, a Unicode one read", { skip }, async () => {
@@ -287,6 +293,31 @@ test("English notes and their tags", () => {
   assert.equal(conv("<lang=eng>(made for <lang=eng> Japam in case)<lang=def>"), "(made for  Japam in case)");
   // the version line every KYVeda file starts with
   assert.equal(conv("ver 3.1 dt 31st July 2025\naqgniH"), "ver 3.1 dt 31st July 2025\nअ॒ग्निः");
+  // any other language closes a note too, and "/" stands in for "<"
+  assert.equal(conv("<lang=eng>note\n<lang=san>aqgniH"), "note\nअ॒ग्निः");
+  assert.equal(conv("<lang=eng>note <lang=tel>aqgniH"), "note अ॒ग्निः");
+  assert.equal(conv("/lang=eng>Special Korvai/lang=eng>\naqgniH"), "Special Korvai\nअ॒ग्निः");
+});
+
+test("untagged English lines and words", () => {
+  const conv = t => B.barahaToDevanagari("aqgniH\n" + t).split("\n")[1];
+  for (const line of [
+    "Special Korvai for 1.18",
+    "TS 5.5.10.1 to TS 5.5.10.3, for para 41",
+    "11.1\t First Method",
+    "TS 1.2.14.1 tO TS 1.2.14.7 fOr Pa2ra 1 tO 8",       // Tamil-convention English
+    "(Note: appropriate changes can be made for Japam/Homam in case of Maharudram)",
+  ]) assert.equal(conv(line), line);
+  // inside a line of mantra, a run of English words is kept
+  assert.equal(conv("Expansion of A/SAsA/nEtyE/ShA"), "Expansion of आ॒शासा॒नेत्ये॒षा");
+  assert.equal(conv("iqmaM me# varuNaq - is only instruction , not a mantra"),
+    "इ॒मं मे॑ वरुण॒ - is only instruction , not a mantra");
+  // ...but short words in a Ghana line are Sanskrit
+  assert.equal(conv("padAni - it A A it it A gaqnIqgaqntiq"), "पदानि - इत् आ आ इत् इत् आ ग॒नी॒ग॒न्ति॒");
+  assert.equal(conv("tA iqdaM brahma# pA$ntuq"), "ता इ॒दं ब्रह्म॑ पा᳚न्तु॒");
+  // a verse number with a letter stays a number; a Tamil hint digit does not
+  assert.equal(conv("raqkShOqGne svAhA$ || 16A (5A)"), "र॒क्षो॒घ्ने स्वाहा᳚ ॥ 16A (5A)");
+  assert.equal(conv("1.14A\trAShTraBRutaM"), "1.14A\tराष्ट्रभृतं");
 });
 
 test("a file whose notes close with <lang=eng> converts to the end", { skip }, async () => {

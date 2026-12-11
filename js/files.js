@@ -65,12 +65,22 @@
     if (!entry) throw new FileError("notText");
     const xml = new TextDecoder("utf-8").decode(await inflate(entry));
     const text = docxRuns(xml);
-    // glyph-encoded Baraha fonts: lots of text, no Indic letters in it
-    if (/w:(?:ascii|hAnsi|cs)="BRH /.test(xml)
-        && !/[\u0900-\u0D7F]/.test(text) && /[A-Za-z]{20}/.test(text.replace(/\s/g, ""))) {
-      throw new FileError("legacyFont");
-    }
+    // glyph-encoded Baraha fonts: no Indic letters, and a real share of the
+    // text set in a BRH font (a Baraha-text document in Arial may still use
+    // one for a handful of signs)
+    if (!/[\u0900-\u0D7F]/.test(text) && brhShare(xml) > 0.1) throw new FileError("legacyFont");
     return text;
+  }
+
+  function brhShare(xml) {
+    let brh = 0, all = 0;
+    for (const [run] of xml.matchAll(/<w:r[\s>][\s\S]*?<\/w:r>/g)) {
+      const n = [...run.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)]
+        .reduce((k, m) => k + m[1].trim().length, 0);
+      all += n;
+      if (/w:(?:ascii|hAnsi|cs)="BRH /.test(run)) brh += n;
+    }
+    return all ? brh / all : 0;
   }
 
   function findEntry(dv, buf, wanted) {

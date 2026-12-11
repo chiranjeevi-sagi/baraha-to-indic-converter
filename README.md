@@ -27,8 +27,11 @@ dependencies, so `index.html` also works opened from disk.
 | `\|` `\|\|` | daṇḍas | । ॥ |
 | `^`, `^^` | break a ligature; repha first | ZWNJ; र्… |
 
-Text inside `<lang=eng>` … `<lang=def>`, references such as `(TS 1.1.2.1)`
-and plain English lines are left unchanged. `.docx` files typeset in Baraha's
+English notes are left unchanged: text inside `<lang=eng>` … `<lang=def>`
+(or any other language tag, or a second `<lang=eng>` at the end of the line),
+untagged English lines, runs of English words inside a mantra line, references
+such as `(TS 1.1.2.1)` and verse numbers such as `16A`. A note whose closing
+tag is missing ends at the next line of mantra. `.docx` files typeset in Baraha's
 legacy fonts contain no Unicode text; use the `.brh` file instead.
 
 ## Output conventions
@@ -44,7 +47,9 @@ Every script is also accepted as input.
 
 ## Limitations
 
-- Untagged English inside a mantra line is converted like Baraha.
+- English is recognised by its common words, so a single English word inside
+  a mantra line, or a note made mostly of uncommon words, is converted like
+  Baraha.
 - In IAST input, `m̐` is read as ꣳ, except at the start of a word (ँ).
 - Baraha `R` not followed by `u`/`U` is ऱ, as Baraha defines it.
 

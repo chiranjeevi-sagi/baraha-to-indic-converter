@@ -87,20 +87,29 @@
 
   /* ---------- what is not Baraha ---------- */
 
-  const CITATION = /\b(?:TS|TB|TA|RV|R\^V|SV|AV|EAK|ApMB|APMB|MS|KS|SB|VS|T\.\s?[SBA]\.?|R\.\s?V\.?)(?:[\s.\-]*\d[\d.\-]*)+/;
+  const CITATION = /\b(?:[Rr][Ee][Ff]\.?\s*[-:]?\s*)?(?:TS|TB|TA|RV|R\^V|SV|AV|EAK|ApMB|APMB|MS|KS|SB|VS|T\.\s?[SBA]\.?|R\.\s?V\.?)(?:[\s.\-]*\d[\d.\-]*)+/;
   // a parenthesised reference: no swara marks, and a number in it -- (A12),
   // (10), (TS 3.2.8.4 & TS 3.2.8.5). (dvi) and (gm) have no number and are
   // read as Baraha; a Tamil (d3vi) has only a hint digit and is read too.
   const PAREN = /\([^()\n]*\)/;
+  // a verse number with a letter: 1.14A, 15a, 69b
+  // (only where a word starts: a Tamil hint digit follows a swara, ga$3m)
+  const LABEL = /(^|[\s(\[,;:\-])(\d+(?:\.\d+)*[A-Za-z])\b/;
+  function label(s) {
+    const m = LABEL.exec(s);
+    return m && Object.assign([m[2]], { index: m.index + m[1].length });
+  }
   const isReference = inner =>
     !/[a-z][q#$\/+%@]/.test(inner) && /(?:^|[\s.,&\-(])\d|[A-Z]\d/.test(inner);
 
   /* Split the text into [isBaraha, piece] runs. An English note opens with
-     <lang=eng> and closes with <lang=def> -- or with a second <lang=eng>
+     <lang=eng> and closes with <lang=def> (or any other language, as
+     <lang=san>) -- or with a second <lang=eng>
      that ends its line, which is how many KYVeda files close it (one
      inside a sentence is only a repeat). Tags come in any case and
-     sometimes without their ">" (<lang=engSpecial Korvai:-<lang=eng). */
-  const TAG = /<lang=(eng|def)>?/gi;
+     sometimes without their ">" (<lang=engSpecial Korvai:-<lang=eng), or
+     with "/" for "<". */
+  const TAG = /[<\/]lang=(eng|def|san|hin|mar|kan|tel|tam|mal|guj|ben|ori|pun|gur|asm|kon|nep)>?/gi;
   const LINE_END = /[ \t\r]*(?:\n|$)/y;
   function segments(text) {
     const out = [];
@@ -109,19 +118,53 @@
     for (const m of text.matchAll(TAG)) {
       const piece = text.slice(from, m.index);
       LINE_END.lastIndex = m.index + m[0].length;
-      const closes = m[1].toLowerCase() === "def" || LINE_END.test(text);
-      if (english) {
+      const closes = m[1].toLowerCase() !== "eng" || LINE_END.test(text);
+      const rest = english ? noteEnd(piece) : -1;
+      if (rest >= 0) {                       // a note left open runs into mantra
+        push(false, piece.slice(0, rest));
+        splitLines(piece.slice(rest), push);
+        english = m[1].toLowerCase() === "eng";
+      } else if (english) {
         push(false, piece);
         english = !closes;                   // a repeat inside the note: drop it
       } else {
-        splitRefs(piece, push);
+        splitLines(piece, push);
         english = m[1].toLowerCase() === "eng";
       }
       from = m.index + m[0].length;
     }
-    const tail = text.slice(from);
-    if (english) push(false, tail); else splitRefs(tail, push);
+    let tail = text.slice(from);
+    const rest = english ? noteEnd(tail) : -1;
+    if (rest >= 0) { push(false, tail.slice(0, rest)); tail = tail.slice(rest); english = false; }
+    if (english) push(false, tail); else splitLines(tail, push);
     return out;
+  }
+
+  // A note whose closing tag was left out ("<lang=eng>(3 times) || 8" and then
+  // the next mantra), or a stray tag dropped into a line of mantra
+  // ("jAqtave#<lang=eng>do maq Ava#ha"): the note ends before the first line
+  // that is chanted text -- swara marks on its words, and not English quoting
+  // one. Returns where that line starts, or -1.
+  function noteEnd(piece) {
+    for (let at = 0; at < piece.length;) {
+      const next = piece.indexOf("\n", at);
+      const line = piece.slice(at, next < 0 ? piece.length : next);
+      const marks = (line.match(/[aAiIuUeEoOMH)](?:q(?!u)|[#$])/g) || []).length;
+      const english = (line.match(WORD) || []).filter(isEnglishWord).length;
+      if (marks >= 2 && english < 2 || at > 0 && marks === 1 && english === 0) return at;
+      if (next < 0) break;
+      at = next + 1;
+    }
+    return -1;
+  }
+
+  // An English line is kept whole, references and all; the rest of the text
+  // has its references cut out.
+  function splitLines(text, push) {
+    for (const line of text.split(/(\n)/)) {
+      if (line === "\n" || isEnglishLine(line)) push(false, line);
+      else splitRefs(line, push);
+    }
   }
 
   function splitRefs(text, push) {
@@ -133,7 +176,7 @@
       for (let m; (m = re.exec(rest));) {
         if (isReference(m[0].slice(1, -1))) { p = m; break; }
       }
-      const hit = [c, p].filter(Boolean).sort((a, b) => a.index - b.index)[0];
+      const hit = [c, p, label(rest)].filter(Boolean).sort((a, b) => a.index - b.index)[0];
       if (!hit) { push(true, rest); return; }
       push(true, rest.slice(0, hit.index));
       push(false, hit[0]);
@@ -299,22 +342,83 @@
   }
 
   /* The files mix untagged English notes into the text ("Not to chant padam
-     while chanting Ghanam"). A line with no swara mark and no danda that
-     reads like English is left as it is, rather than spelled out in
-     Devanagari as nonsense. */
-  const ENGLISH = new Set(("the of for and is to in with from this that by be are as on " +
-    "or not at it an all which have has given only please see note notes").split(" "));
+     while chanting Ghanam", "Special Korvai for 1.18", "Expansion of
+     A/SAsA/nEtyE/ShA"). A line that reads as English is left as it is, and
+     inside a line of mantra a run of two or more English words is kept,
+     rather than spelled out in Devanagari as nonsense. The words are ones
+     that do not occur as Sanskrit in Baraha; "me", "no", "na" never are. */
+  const ENGLISH = new Set((
+    "the of for and is to in with from this that by be are as on or not at it an all " +
+    "which have has had was were will shall may can should would these those there " +
+    "their they them its into also only but if when where whereas then than such each " +
+    "other any some more most same both here hence thus viz etc ie eg we our you your " +
+    "given see note notes please para paras paragraph section sections page pages " +
+    "chapter verse verses line lines ref refer reference references version date " +
+    "updated update correction corrections order method first second third last next " +
+    "previous following followed follows before after above below end ends start " +
+    "beginning chant chanted chanting chants recite recited recitation read reading " +
+    "used use using usually generally ideally customary optional alternatively instead " +
+    "repeat repeated repetition times once twice thrice include included includes " +
+    "special common schools school tradition traditions practice part parts portion " +
+    "india indian south north expansion expansions korvai home public function brief " +
+    "elaborate appropriate changes change counts count case form deities deity stone " +
+    "based picture photo full per added add same type types books book printed " +
+    "observed till ignore already incorporated sound sounds represented vedic rig " +
+    "performed done do does vary various word words also between whole entire " +
+    "ending refers as per original source texts text short long instruction indicating number however during mantra mantras starting " +
+    "available definite appearing appears appear copy perform normal").split(/\s+/));
+  const BARAHA_MARK = /[a-zA-Z](?:q(?!u)|[#$\/+%@])|\||\(g[mg]\)/;
+  const WORD = /[A-Za-z]+/g;
+  // any case: the Tamil-convention files write English as they write
+  // Baraha, "fOr para 1 tO 8"
+  const isEnglishWord = w => ENGLISH.has(w.toLowerCase());
   function isEnglishLine(line) {
-    if (/[a-zA-Z][q#$\/+%@]|\||\(g[mg]\)/.test(line)) return false;
+    line = line.replace(/([A-Za-z])[234](?=[A-Za-z])/g, "$1");   // "Pa2ra": a hint digit
     if (/^\s*(?:ver|dt)\.?\s*\d/i.test(line)) return true;   // "ver 3.1 dt 31st July 2025"
-    const words = line.toLowerCase().match(/[a-z]+/g) || [];
-    return words.filter(w => ENGLISH.has(w)).length >= 2;
+    const words = (line.replace(new RegExp(CITATION.source, "g"), " ").match(WORD) || [])
+      .filter(w => w.length > 1);
+    const english = words.filter(isEnglishWord).length;
+    const most = english * 2 >= words.length;
+    if (!BARAHA_MARK.test(line)) return english >= 2 || (english >= 1 && most);
+    // a line with q # $ in it is mantra (its English runs are kept by
+    // convertLine); the Tamil / + % @ also stand between English words, as in
+    // "Japam/Homam", so there it is the English that decides -- counting only
+    // longer words, since "it A A it" in a Ghana line is Sanskrit
+    if (/[a-zA-Z](?:q(?!u)|[#$])|\||\(g[mg]\)/.test(line)) return false;
+    return words.filter(w => w.length > 2 && isEnglishWord(w)).length >= 3 && most;
+  }
+  /* Inside a line of mantra, keep each run of two or more English words
+     ("Expansion of A/SAsA/nEtyE/ShA") and convert the rest. A word counts
+     only when it stands whole, not glued to a swara or a Baraha sign. */
+  const WHOLE_WORD = /(^|[^A-Za-z0-9~^&q#$\/+%@])([A-Za-z]+)(?![A-Za-z0-9~^&q#$\/+%@(])/g;
+  function convertLine(line, hints) {
+    const conv = piece => tidy(convertRun(hints ? stripHints(piece) : piece));
+    // "a" only inside a run: "is not a part of"
+    const words = [...line.matchAll(WHOLE_WORD)]
+      .map(m => Object.assign([m[2]], { index: m.index + m[1].length }))
+      .filter(m => isEnglishWord(m[0]) || m[0] === "a");
+    const next = j => /^[ \t,;:'"\-]+(?:\d+[ \t,;:'"\-]+)*$/.test(
+      line.slice(words[j].index + words[j][0].length, words[j + 1].index));
+    let out = "", from = 0;
+    for (let i = 0; i < words.length;) {
+      if (words[i][0] === "a") { i++; continue; }
+      let j = i;
+      while (j + 1 < words.length && next(j)
+             && (words[j + 1][0] !== "a" || (j + 2 < words.length && next(j + 1)
+                 && words[j + 2][0] !== "a"))) j++;
+      if (j > i && words.slice(i, j + 1).some(w => w[0].length > 2)) {   // not "it it"
+        const s = words[i].index, e = words[j].index + words[j][0].length;
+        out += conv(line.slice(from, s)) + line.slice(s, e);
+        from = e;
+      }
+      i = j + 1;
+    }
+    return out + conv(line.slice(from));
   }
 
   function convertBaraha(s, hints) {
     return s.split("\n")
-      .map(line => (isEnglishLine(line) ? line
-        : tidy(convertRun(hints ? stripHints(line) : line))))
+      .map(line => convertLine(line, hints))
       .join("\n");
   }
 

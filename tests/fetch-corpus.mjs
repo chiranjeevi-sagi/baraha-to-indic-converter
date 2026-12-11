@@ -35,6 +35,10 @@ export const FILES = {
   "TA5-6_Sanskrit.brh": "AraNyaka/TA 5-6 Sanskrit.brh",
   // closes its English notes with a second <lang=eng>, sometimes without ">"
   "TA1-4_TamilLatha.brh": "AraNyaka/TA 1-4 Baraha Tamil Latha.brh",
+  // closes its English note with <lang=san>
+  "RashtraBrutam.brh": "udaka-shAnti/RashtraBrutam Jayadi.brh",
+  // Baraha text in Arial, with a handful of signs in a BRH font
+  "SivaStuti_Baraha.docx": "Shiva-Stuti/Siva Stuti Baraha.docx",
 };
 
 async function main() {
