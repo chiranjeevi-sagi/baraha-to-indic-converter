@@ -1,0 +1,62 @@
+# Baraha to Indic converter
+
+Converts Vedic text written in **Baraha** (`.brh`) or **Unicode** into
+Devanagari, IAST, Telugu, Tamil, Kannada and Malayalam as you type, keeping
+every swara mark.
+
+**Use it:** https://chiranjeevi-sagi.github.io/baraha-to-indic-converter/
+
+Paste text, attach a `.brh`, `.txt` or Unicode `.docx` file, or drop one on the
+text box. Then copy or download the result. Select any words on either side
+and a small popup offers to show the same words on the other side. Everything runs in the browser;
+nothing is uploaded. The page is plain HTML, CSS and JavaScript with no
+dependencies, so `index.html` also works opened from disk.
+
+## Baraha input
+
+| Baraha | Meaning | Output |
+|---|---|---|
+| `q` | anudātta | ॒ (U+0952) |
+| `#` | svarita | ॑ (U+0951) |
+| `$` | dīrgha svarita | ᳚ (U+1CDA) |
+| `/` `+` `%` `@` | the same marks in Tamil `.brh` files | ॒ ॑ ᳚ (the 2 / 3 / 4 hints are dropped) |
+| `@an` `@sv` `@ds` `@av` | VedaVMS marks | ॒ ॑ ᳚ ऽ |
+| `(gm)` `(gg)` | Taittirīya anusvāras | ꣳ ꣴ |
+| `~M` | candrabindu | ँ |
+| `&` | avagraha | ऽ |
+| `\|` `\|\|` | daṇḍas | । ॥ |
+| `^`, `^^` | break a ligature; repha first | ZWNJ; र्… |
+
+Text inside `<lang=eng>` … `<lang=def>`, references such as `(TS 1.1.2.1)`
+and plain English lines are left unchanged. `.docx` files typeset in Baraha's
+legacy fonts contain no Unicode text; use the `.brh` file instead.
+
+## Output conventions
+
+- **Devanagari:** ँ ं ः ꣳ ꣴ come before the swara mark.
+- **IAST:** anudātta U+0331 (a̱), svarita U+032D (a̭), ᳚ kept; ꣳ is `m̐`,
+  ꣴ is `(gg)`, ँ is `~`, ऽ is `'`.
+- **Tamil:** superscripts ² ³ ⁴ mark voiced and aspirated consonants;
+  ம்ʼ anusvāra, ꞉ visarga.
+- **Malayalam:** explicit virama rather than chillu letters.
+
+Every script is also accepted as input.
+
+## Limitations
+
+- Untagged English inside a mantra line is converted like Baraha.
+- In IAST input, `m̐` is read as ꣳ, except at the start of a word (ँ).
+- Baraha `R` not followed by `u`/`U` is ऱ, as Baraha defines it.
+
+## Tests
+
+```sh
+node tests/fetch-corpus.mjs   # downloads sample KYVeda texts to tests/corpus/
+node --test tests/run.mjs
+```
+
+## Credits and licence
+
+Baraha conventions follow the [KYVeda](https://github.com/KYVeda/texts) texts
+and [VedaVMS](https://vedavms.in). Fonts: [Noto Sans](https://fonts.google.com/noto),
+SIL Open Font License (`fonts/OFL.txt`). Code: MIT (`LICENSE`).

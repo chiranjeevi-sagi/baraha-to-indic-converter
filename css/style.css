@@ -1,0 +1,198 @@
+:root {
+  --ink: #1d1d1b;
+  --muted: #555451;
+  --line: #c9c7c1;
+  --card: #ffffff;
+  --page: #f4f3ef;
+  --accent: #1d5fa8;
+  --accent-strong: #154a85;
+  --focus: #ffbf47;
+  --ok: #1e7a3c;
+  --warn: #9a3412;
+  --deva: "Vedic Devanagari", "Noto Sans Devanagari", sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ecebe6;
+    --muted: #b5b3ad;
+    --line: #47463f;
+    --card: #23231f;
+    --page: #171714;
+    --accent: #8cb8ec;
+    --accent-strong: #b2d0f3;
+    --ok: #79c98f;
+    --warn: #f0a273;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 17px; }
+@media (min-width: 640px) { html { font-size: 19px; } }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, var(--deva);
+  line-height: 1.5;
+}
+
+.shell { max-width: 1400px; margin: 0 auto; padding: 0 1.25rem; }
+
+.site-head { background: var(--card); border-bottom: 1px solid var(--line); }
+.site-head .shell { padding-top: 1rem; padding-bottom: 1rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .25rem; line-height: 1.2; }
+.lede { margin: 0; color: var(--muted); max-width: 46rem; }
+
+.panes {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+@media (min-width: 960px) { .panes { grid-template-columns: 1fr 1fr; } }
+
+.pane {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .75rem;
+}
+h2 { font-size: 1.2rem; margin: 0; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+.field { display: flex; align-items: center; gap: .4rem; }
+.field span { color: var(--muted); }
+
+select, button { font: inherit; }
+
+select {
+  min-height: 44px;
+  padding: 0 .5rem;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+button { cursor: pointer; line-height: 1.25; }
+
+.primary, .ghost {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 6px;
+  border: 2px solid var(--accent);
+}
+.primary { background: var(--accent); color: #fff; }
+.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+@media (prefers-color-scheme: dark) { .primary { color: #10161f; } }
+.ghost { background: transparent; color: var(--accent); }
+.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.text {
+  width: 100%;
+  flex: 1;
+  min-height: 55vh;
+  resize: vertical;
+  padding: .75rem;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.15rem;
+  /* the swaras sit above and below the line; give them room */
+  line-height: 2;
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.text.dragging { border-color: var(--accent); border-style: dashed; }
+
+#input.latin { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace, var(--deva); line-height: 1.7; }
+#input, #output { font-family: system-ui, sans-serif, var(--deva); }
+.text[data-script="devanagari"] { font-family: var(--deva); }
+.text[data-script="telugu"] { font-family: "Vedic Telugu", "Noto Sans Telugu", var(--deva); }
+.text[data-script="tamil"] { font-family: "Vedic Tamil", "Noto Sans Tamil", var(--deva); }
+.text[data-script="kannada"] { font-family: "Vedic Kannada", "Noto Sans Kannada", var(--deva); }
+.text[data-script="malayalam"] { font-family: "Vedic Malayalam", "Noto Sans Malayalam", var(--deva); }
+.text[data-script="iast"] { font-family: "Noto Serif", Georgia, serif, var(--deva); }
+
+.scripts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-bottom: .75rem;
+}
+.scripts button {
+  min-height: 44px;
+  padding: 0 .9rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+}
+.scripts button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) { .scripts button[aria-selected="true"] { color: #10161f; } }
+.scripts [lang="sa-Deva"] { font-family: var(--deva); }
+.scripts [lang="sa-Telu"] { font-family: "Vedic Telugu", var(--deva); }
+.scripts [lang="sa-Taml"] { font-family: "Vedic Tamil", var(--deva); }
+.scripts [lang="sa-Knda"] { font-family: "Vedic Kannada", var(--deva); }
+.scripts [lang="sa-Mlym"] { font-family: "Vedic Malayalam", var(--deva); }
+
+.status { margin: .5rem 0 0; min-height: 1.5em; color: var(--muted); }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.hint { margin: .25rem 0 0; color: var(--muted); }
+
+.foot { padding-bottom: 2rem; color: var(--muted); }
+.foot details { margin-bottom: .75rem; }
+.foot summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.foot ul { margin: .25rem 0 0; padding-left: 1.25rem; max-width: 60rem; }
+.foot li { margin-bottom: .35rem; }
+.foot code { font-size: 1rem; background: color-mix(in srgb, var(--line) 35%, transparent); padding: 0 .2em; border-radius: 3px; }
+.foot a { color: var(--accent); }
+
+/* "Show in the other box", next to a selection */
+.locate {
+  position: fixed;
+  z-index: 10;
+  min-height: 40px;
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+  white-space: nowrap;
+}
+.locate:hover { background: var(--accent-strong); color: #fff; }

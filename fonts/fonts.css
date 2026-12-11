@@ -1,0 +1,91 @@
+/* Noto Sans subsets, SIL Open Font License 1.1 (OFL.txt). */
+
+@font-face {
+  font-family: "Vedic Devanagari";
+  src: url("NotoSansDevanagari-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Devanagari";
+  src: url("NotoSansDevanagari-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+A8E0-A8FF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Telugu";
+  src: url("NotoSansTelugu-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Telugu";
+  src: url("NotoSansTelugu-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Kannada";
+  src: url("NotoSansKannada-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Kannada";
+  src: url("NotoSansKannada-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C80-0CFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Tamil";
+  src: url("NotoSansTamil-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Tamil";
+  src: url("NotoSansTamil-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Malayalam";
+  src: url("NotoSansMalayalam-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Vedic Malayalam";
+  src: url("NotoSansMalayalam-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D00-0D7F, U+0951-0954, U+0964-0965, U+1CD0-1CFF, U+200C-200D, U+25CC;
+}
