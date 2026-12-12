@@ -75,4 +75,4 @@ node --test tests/run.mjs
 
 Baraha conventions follow the [KYVeda](https://github.com/KYVeda/texts) texts
 and [VedaVMS](https://vedavms.in). Fonts: [Noto Sans](https://fonts.google.com/noto),
-SIL Open Font License (`fonts/OFL.txt`). Code: MIT (`LICENSE`).
+SIL Open Font License (`fonts/OFL.txt`); the icon's letter is traced from Noto Sans Devanagari. Code: MIT (`LICENSE`).
