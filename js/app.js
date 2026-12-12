@@ -24,6 +24,29 @@
     legacyFont: "This .docx is typeset in Baraha's own fonts, so it holds no Unicode text. Attach the .brh file of the same name instead.",
   };
 
+  /* ---------- light / dark ---------- */
+
+  // <head> has already applied the saved theme or the system's. Until the
+  // reader presses the switch, the page keeps following the system.
+  const root = document.documentElement, themeBtn = $("theme");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  // the button names the mode it switches to
+  const showTheme = () => {
+    themeBtn.querySelector(".theme-text").textContent =
+      root.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+  };
+  themeBtn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("bic-theme", root.dataset.theme);
+    showTheme();
+  });
+  system.addEventListener("change", () => {
+    if (localStorage.getItem("bic-theme")) return;
+    root.dataset.theme = system.matches ? "dark" : "light";
+    showTheme();
+  });
+  showTheme();
+
   let target = localStorage.getItem("bic-script") || "devanagari";
   if (!Scripts.SCRIPTS.includes(target)) target = "devanagari";
 

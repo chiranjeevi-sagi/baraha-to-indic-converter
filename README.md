@@ -15,7 +15,8 @@ result or change a rule yourself.
 
 Paste text, attach a `.brh`, `.txt` or Unicode `.docx` file, or drop one on the
 text box. Then copy or download the result. Select any words on either side
-and a small popup offers to show the same words on the other side. Everything runs in the browser;
+and a small popup offers to show the same words on the other side. The page follows
+your system's light or dark setting; the switch in the header overrides it. Everything runs in the browser;
 nothing is uploaded. The page is plain HTML, CSS and JavaScript with no
 dependencies, so `index.html` also works opened from disk.
 
