@@ -48,6 +48,7 @@ body {
 .site-head { background: var(--card); border-bottom: 1px solid var(--line); }
 .site-head .shell { padding-top: 1rem; padding-bottom: 1rem; }
 h1 { font-size: 1.6rem; margin: 0 0 .25rem; line-height: 1.2; }
+.logo { width: 1.45em; height: 1.45em; vertical-align: -.35em; margin-right: .45rem; }
 .tagline { display: inline-block; font-size: 1.1rem; font-weight: 400; color: var(--muted); margin-left: .4rem; }
 @media (max-width: 640px) { .tagline { display: block; margin: .15rem 0 0; } }
 .lede { margin: 0; color: var(--muted); max-width: 46rem; }
