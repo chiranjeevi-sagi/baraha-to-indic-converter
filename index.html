@@ -70,7 +70,7 @@
       <div class="pane-head">
         <h2 id="out-title">Converted</h2>
         <div class="tools">
-          <button type="button" class="primary" id="copy">Copy</button>
+          <button type="button" class="ghost" id="copy">Copy</button>
           <button type="button" class="ghost" id="download">Download</button>
         </div>
       </div>
@@ -95,10 +95,10 @@
 
   <footer class="shell foot">
     <details>
-      <summary>How Baraha is read</summary>
+      <summary><span class="when-closed">Show how Baraha is read</span><span class="when-open">Hide how Baraha is read</span></summary>
       <ul>
-        <li><code>q</code> anudātta ॒, <code>#</code> svarita ॑, <code>$</code> dīrgha svarita ᳚. The Tamil .brh files' <code>/</code> <code>+</code> <code>%</code> and <code>@</code> are read the same way, and their 2, 3, 4 hints are dropped.</li>
-        <li><code>(gm)</code> ꣳ, <code>(gg)</code> ꣴ, <code>~M</code> ँ, <code>&amp;</code> ऽ, <code>|</code> । and <code>||</code> ॥.</li>
+        <li><code>q</code> anudātta (<span lang="sa-Deva">क॒</span>), <code>#</code> svarita (<span lang="sa-Deva">क॑</span>), <code>$</code> dīrgha svarita (<span lang="sa-Deva">क᳚</span>). The Tamil .brh files' <code>/</code> <code>+</code> <code>%</code> and <code>@</code> are read the same way, and their 2, 3, 4 hints are dropped.</li>
+        <li><code>(gm)</code> ꣳ, <code>(gg)</code> ꣴ, <code>~M</code> <span lang="sa-Deva">कँ</span>, <code>&amp;</code> ऽ, <code>|</code> । and <code>||</code> ॥.</li>
         <li>Text between <code>&lt;lang=eng&gt;</code> and <code>&lt;lang=def&gt;</code>, references such as (TS 1.1.2.1), and lines of English are left as they are.</li>
         <li>Tamil marks the voiced and aspirated letters with superscripts (த³ = द). Malayalam is written without chillu letters, so other tools read it back correctly.</li>
       </ul>

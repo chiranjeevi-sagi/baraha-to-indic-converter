@@ -133,17 +133,20 @@ select {
 
 button { cursor: pointer; line-height: 1.25; }
 
-.primary, .ghost {
+/* one button style for every action: outlined at rest, filled under the
+   pointer, so "this can be pressed" reads the same everywhere */
+.ghost {
   min-height: 44px;
   padding: 0 1rem;
   border-radius: 6px;
   border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  transition: background-color .12s, color .12s, border-color .12s;
 }
-.primary { background: var(--accent); color: #fff; }
-.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
-[data-theme="dark"] .primary { color: #10161f; }
-.ghost { background: transparent; color: var(--accent); }
-.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ghost:hover { background: var(--accent); color: #fff; }
+.ghost:active { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+[data-theme="dark"] .ghost:hover, [data-theme="dark"] .ghost:active { color: #10161f; }
 
 .link {
   border: 0;
@@ -185,6 +188,11 @@ button { cursor: pointer; line-height: 1.25; }
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
+  transition: border-color .12s, background-color .12s;
+}
+.scripts button:not([aria-selected="true"]):hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
 }
 .scripts button[aria-selected="true"] {
   border-color: var(--accent);
@@ -201,7 +209,27 @@ button { cursor: pointer; line-height: 1.25; }
 
 .foot { padding-bottom: 2rem; color: var(--muted); }
 .foot details { margin-bottom: .75rem; }
-.foot summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+/* the disclosure looks like a button and says what it does */
+.foot summary {
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 44px; padding: 0 1rem;
+  border: 2px solid var(--accent); border-radius: 6px;
+  color: var(--accent); font-weight: 600; cursor: pointer;
+  list-style: none;
+  transition: background-color .12s, color .12s;
+}
+.foot summary::-webkit-details-marker { display: none; }
+.foot summary::before {
+  content: ""; width: .5em; height: .5em;
+  border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+.foot details[open] summary::before { transform: rotate(45deg) translate(-.15em, -.15em); }
+.foot summary:hover { background: var(--accent); color: #fff; }
+[data-theme="dark"] .foot summary:hover { color: #10161f; }
+.foot summary .when-open, .foot details[open] summary .when-closed { display: none; }
+.foot details[open] summary .when-open { display: inline; }
+.foot details[open] ul { margin-top: .75rem; }
 .foot ul { margin: .25rem 0 0; padding-left: 1.25rem; max-width: 60rem; }
 .foot li { margin-bottom: .35rem; }
 .foot code { font-size: 1rem; background: color-mix(in srgb, var(--line) 35%, transparent); padding: 0 .2em; border-radius: 3px; }
