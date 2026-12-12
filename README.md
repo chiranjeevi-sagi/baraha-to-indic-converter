@@ -1,5 +1,7 @@
 # Swaralekha
 
+**Vedic text editor and converter**
+
 Swaralekha (*svara* + *lekha*, "writing with the swaras") is an editor and
 transliterator for Vedic text. Type or paste a mantra in **Baraha** (`.brh`)
 or **Unicode**, edit it, and read it in Devanagari, IAST, Telugu, Tamil,
