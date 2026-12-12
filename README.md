@@ -1,10 +1,15 @@
-# Baraha to Indic converter
+# Swaralekha
 
-Converts Vedic text written in **Baraha** (`.brh`) or **Unicode** into
-Devanagari, IAST, Telugu, Tamil, Kannada and Malayalam as you type, keeping
-every swara mark.
+Swaralekha (*svara* + *lekha*, "writing with the swaras") is an editor and
+transliterator for Vedic text. Type or paste a mantra in **Baraha** (`.brh`)
+or **Unicode**, edit it, and read it in Devanagari, IAST, Telugu, Tamil,
+Kannada or Malayalam as you type, with every swara mark kept.
 
-**Use it:** https://chiranjeevi-sagi.github.io/baraha-to-indic-converter/
+**Use it:** https://chiranjeevi-sagi.github.io/swara-lekha/
+
+**Rules:** [docs/rules.md](docs/rules.md) lists every rule the conversion
+follows and the file and table where each one lives, so you can check a
+result or change a rule yourself.
 
 Paste text, attach a `.brh`, `.txt` or Unicode `.docx` file, or drop one on the
 text box. Then copy or download the result. Select any words on either side
